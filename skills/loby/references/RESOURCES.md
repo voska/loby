@@ -4,7 +4,7 @@ Quick reference for what each Lob resource is and which `loby` command group man
 
 | Resource | ID prefix | `loby` command | Description |
 | --- | --- | --- | --- |
-| `account` | n/a | `loby account` | Active Lob account profile and balance. |
+| `account` | n/a | `loby account` | Active account's Lob Credits balance. |
 | `address` | `adr_` | `loby addresses` | Saved recipient address. |
 | `bank_account` | `bank_` | `loby bank-accounts` | Bank routing/account used by checks. |
 | `billing_group` | `bg_` | `loby billing-groups` | Tag for grouping invoices. |

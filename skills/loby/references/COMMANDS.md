@@ -29,9 +29,9 @@ This is a human-readable copy of `loby schema --json`. The binary itself is the 
 | `loby exit-codes` | Canonical exit-code table. |
 | `loby auth login [--key]` | Store an API key under the active profile. |
 | `loby auth logout` | Remove the active profile. |
-| `loby auth status` | Active profile + key prefix + environment. |
+| `loby auth status [--check]` | Show the active profile, key prefix, and environment. With `--check`, verify mailing API access with one read-only request. |
 | `loby auth list` | All profiles stored in the keyring. |
-| `loby account` | Active Lob account info, balance, feature flags. |
+| `loby account` | Show the active account's Lob Credits balance. |
 
 ## Addresses & verification
 
