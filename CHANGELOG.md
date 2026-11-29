@@ -4,6 +4,16 @@ All notable changes to `loby` are documented here. Format: [Keep a Changelog](ht
 
 ## [Unreleased]
 
+### Added
+- `loby auth status --check` verifies the active key with one read-only request
+  to the addresses endpoint.
+
+### Fixed
+- `loby account` identifies credits-balance access errors and points to the
+  mailing API key check.
+- `loby auth status` can report a key supplied via flag or environment without
+  opening the keyring.
+
 ### Security
 - Updated the encrypted file keyring's jose2go dependency to v1.7.0 to bound
   JWE decompression and PBKDF2 iteration counts (CVE-2025-63811 and

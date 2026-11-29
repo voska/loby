@@ -11,6 +11,8 @@ import (
 	"github.com/voska/loby/internal/errfmt"
 )
 
+var errNoAPIKey = errfmt.Wrap(errfmt.AuthRequired, errors.New("no Lob API key configured: run `loby auth login` or set LOB_API_KEY"))
+
 // LobClient builds an authenticated Lob client from the active globals. Auth
 // resolution follows --api-key > LOB_API_KEY > keyring(profile).
 //
@@ -19,26 +21,31 @@ import (
 // configured" because the recovery path is different (fix the keychain vs.
 // run `auth login`).
 func (g *Globals) LobClient() (*client.Client, error) {
-	var (
-		store    *auth.Store
-		storeErr error
-	)
-	if g.APIKey == "" && os.Getenv("LOB_API_KEY") == "" {
-		store, storeErr = auth.Open()
-		if storeErr != nil {
-			return nil, storeErr
-		}
-	}
-	resolved, err := auth.Resolve(g.APIKey, g.Profile, store)
+	resolved, err := g.resolveAuth()
 	if err != nil {
 		if errors.Is(err, auth.ErrNotConfigured) {
-			return nil, errfmt.Wrap(errfmt.AuthRequired, errors.New("no Lob API key configured: run `loby auth login` or set LOB_API_KEY"))
+			return nil, errNoAPIKey
 		}
 		return nil, err
 	}
+	return g.lobClient(resolved.Key), nil
+}
+
+func (g *Globals) resolveAuth() (auth.Resolved, error) {
+	if g.APIKey != "" || os.Getenv("LOB_API_KEY") != "" {
+		return auth.Resolve(g.APIKey, g.Profile, nil)
+	}
+	store, err := auth.Open()
+	if err != nil {
+		return auth.Resolved{}, err
+	}
+	return auth.Resolve(g.APIKey, g.Profile, store)
+}
+
+func (g *Globals) lobClient(key string, opts ...client.Option) *client.Client {
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 	if g.Debug {
 		logger = slog.New(slog.NewTextHandler(g.Stderr, &slog.HandlerOptions{Level: slog.LevelDebug}))
 	}
-	return client.New(resolved.Key, client.WithLogger(logger)), nil
+	return client.New(key, append(opts, client.WithLogger(logger))...)
 }
