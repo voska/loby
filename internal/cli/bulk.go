@@ -77,9 +77,10 @@ func runBulkUSBatches(g *Globals, q url.Values, addresses []any) error {
 
 	results := make([]json.RawMessage, 0, len(addresses))
 	hasErrors := false
+	replayed := false
 	for batch := range slices.Chunk(addresses, bulkUSBatchSize) {
 		start := len(results)
-		// A repeated invocation reuses each batch key, even for identical batches.
+		// Include the offset so two identical batches use different keys.
 		key, err := client.IdempotencyKey(bulkUSCommand+".batch", map[string]string{
 			"key": runKey, "offset": strconv.Itoa(start),
 		}, nil, true)
@@ -99,19 +100,21 @@ func runBulkUSBatches(g *Globals, q url.Values, addresses []any) error {
 			IdempotencyKey: key,
 		})
 		if err != nil {
-			return fmt.Errorf("addresses %d–%d: %w", start+1, start+len(batch), err)
+			return fmt.Errorf("addresses %d-%d: %w", start+1, start+len(batch), err)
 		}
 		if len(out.Addresses) != len(batch) || out.Errors == nil {
-			return fmt.Errorf("addresses %d–%d: incomplete Lob response (%d results, want %d, errors flag present: %t)",
+			return fmt.Errorf("addresses %d-%d: incomplete Lob response (%d results, want %d, errors flag present: %t)",
 				start+1, start+len(batch), len(out.Addresses), len(batch), out.Errors != nil)
-		}
-		if resp.Replayed {
-			g.Writer().Notice("idempotent replay (Lob returned cached response)")
 		}
 		results = append(results, out.Addresses...)
 		hasErrors = hasErrors || *out.Errors
+		replayed = replayed || resp.Replayed
 	}
-	return g.Writer().Render(map[string]any{"addresses": results, "errors": hasErrors})
+	writer := g.Writer()
+	if replayed {
+		writer.Notice("idempotent replay (Lob returned a cached batch response)")
+	}
+	return writer.Render(map[string]any{"addresses": results, "errors": hasErrors})
 }
 
 // BulkIntlCmd posts up to 100 addresses to POST /bulk/intl_verifications.

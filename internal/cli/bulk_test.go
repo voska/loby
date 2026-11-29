@@ -50,7 +50,11 @@ func TestBulkUS(t *testing.T) {
 			var requests atomic.Int32
 			keys := make(chan string, 2*len(tc.sizes))
 			serveLobFixture(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				batch := (int(requests.Add(1)) - 1) % len(tc.sizes)
+				requestIndex := int(requests.Add(1)) - 1
+				batch := requestIndex % len(tc.sizes)
+				if requestIndex >= len(tc.sizes) {
+					w.Header().Set("Idempotent-Replayed", "true")
+				}
 				key := r.Header.Get("Idempotency-Key")
 				select {
 				case keys <- key:
@@ -101,7 +105,7 @@ func TestBulkUS(t *testing.T) {
 			var stdout, stderr bytes.Buffer
 			exit := Run(t.Context(), args, &stdout, &stderr)
 			if tc.failAt != 0 {
-				if exit != errfmt.Forbidden || stdout.Len() != 0 || !strings.Contains(stderr.String(), "addresses 21–40") ||
+				if exit != errfmt.Forbidden || stdout.Len() != 0 || !strings.Contains(stderr.String(), "addresses 21-40") ||
 					!strings.Contains(stderr.String(), "lob 403: Forbidden (request fixture)") {
 					t.Errorf("exit=%d stdout=%q stderr=%q", exit, &stdout, &stderr)
 				}
@@ -154,6 +158,9 @@ func TestBulkUS(t *testing.T) {
 			stderr.Reset()
 			if exit := Run(t.Context(), args, &stdout, &stderr); exit != errfmt.Success {
 				t.Fatalf("second run exit=%d stderr=%q", exit, &stderr)
+			}
+			if strings.Count(stderr.String(), "idempotent replay") != 1 {
+				t.Errorf("second run stderr = %q, want one replay notice", &stderr)
 			}
 			if got := int(requests.Load()); got != 2*len(tc.sizes) {
 				t.Fatalf("requests after rerun = %d, want %d", got, 2*len(tc.sizes))
