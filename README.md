@@ -64,7 +64,7 @@ loby postcards create \
   --front @front.html --back @back.html \
   --size 4x6 --json
 
-# Bulk-verify addresses.
+# Bulk-verify US addresses in batches of up to 20 and get one response.
 loby bulk us --addresses @addresses.json --json
 
 # Manage a campaign.

@@ -609,7 +609,7 @@
       "subcommands": [
         {
           "name": "us",
-          "help": "Bulk US address verifications (synchronous, ≤100 addresses).",
+          "help": "Verify US addresses in batches of up to 20 and combine the results.",
           "flags": [
             {
               "name": "addresses",

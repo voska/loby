@@ -202,12 +202,7 @@ func execCreate(g *Globals, command, path string, body, out any) error {
 
 func execCreateWithQuery(g *Globals, command, path string, q url.Values, body, out any) error {
 	if g.DryRun {
-		return g.Writer().Render(map[string]any{
-			"method": http.MethodPost,
-			"path":   path,
-			"query":  q,
-			"body":   body,
-		})
+		return g.Writer().Render(createPreview(path, q, body))
 	}
 	cl, err := g.LobClient()
 	if err != nil {
@@ -236,6 +231,10 @@ func execCreateWithQuery(g *Globals, command, path string, q url.Values, body, o
 		g.Writer().Notice("idempotent replay (Lob returned cached response)")
 	}
 	return g.Writer().Render(out)
+}
+
+func createPreview(path string, query url.Values, body any) map[string]any {
+	return map[string]any{"method": http.MethodPost, "path": path, "query": query, "body": body}
 }
 
 func execGet(g *Globals, path string, out any) error {

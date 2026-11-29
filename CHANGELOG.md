@@ -13,6 +13,8 @@ All notable changes to `loby` are documented here. Format: [Keep a Changelog](ht
   mailing API key check.
 - `loby auth status` can report a key supplied via flag or environment without
   opening the keyring.
+- `loby bulk us` automatically batches requests at Lob's 20-address limit
+  and returns one combined response in input order.
 
 ### Security
 - Updated the encrypted file keyring's jose2go dependency to v1.7.0 to bound

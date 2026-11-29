@@ -10,7 +10,7 @@ Quick reference for what each Lob resource is and which `loby` command group man
 | `billing_group` | `bg_` | `loby billing-groups` | Tag for grouping invoices. |
 | `booklet` | `bkl_` | `loby booklets` | Multi-page booklet artwork. |
 | `buckslip` | `bck_` | `loby buckslips` | 8.75×3.75 promotional insert. |
-| `bulk_us_verification` | n/a | `loby bulk us` | Sync verify ≤100 US addresses. |
+| `bulk_us_verification` | n/a | `loby bulk us` | Verify US addresses in batches of up to 20. |
 | `bulk_intl_verification` | n/a | `loby bulk intl` | Sync verify ≤100 intl addresses. |
 | `campaign` | `cmp_` | `loby campaigns` | Direct-mail campaign. |
 | `card` | `card_` | `loby cards` | Card stock asset. |
