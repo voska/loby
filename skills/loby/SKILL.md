@@ -21,10 +21,12 @@ Verify: `loby version`.
 
 ```bash
 loby auth login --key test_…
-loby auth status --json
+loby auth status --check --json
 ```
 
-Lob keys are prefixed `test_…` (sandbox) or `live_…` (production); publishable keys (limited to address verification, autocompletion, and ZIP/geo lookups) use `test_pub_…` or `live_pub_…`. Use test keys until the user explicitly authorizes live. `LOB_API_KEY=…` works for one-shot use. Live keys 401 with `invalid_api_key` until the account has verified its email AND added a payment method — adding Lob Credits is not sufficient.
+Lob keys are prefixed `test_…` (sandbox) or `live_…` (production). Publishable keys (limited to address verification, autocompletion, and ZIP/geo lookups) use `test_pub_…` or `live_pub_…`. Use test keys until the user explicitly authorizes live. `LOB_API_KEY=…` works for one-shot use.
+
+`"verified": true` means the mailing API accepted the key. `loby account` requires access to the Lob Credits balance endpoint. If it returns 401 or 403, run `loby auth status --check --json` to verify mailing API access.
 
 ## Rules for agents (read these once)
 

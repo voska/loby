@@ -29,9 +29,9 @@ This is a human-readable copy of `loby schema --json`. The binary itself is the 
 | `loby exit-codes` | Canonical exit-code table. |
 | `loby auth login [--key]` | Store an API key under the active profile. |
 | `loby auth logout` | Remove the active profile. |
-| `loby auth status` | Active profile + key prefix + environment. |
+| `loby auth status [--check]` | Show the active profile, key prefix, and environment. With `--check`, verify mailing API access with one read-only request. |
 | `loby auth list` | All profiles stored in the keyring. |
-| `loby account` | Active Lob account info, balance, feature flags. |
+| `loby account` | Show the active account's Lob Credits balance. |
 
 ## Addresses & verification
 
@@ -48,7 +48,7 @@ This is a human-readable copy of `loby schema --json`. The binary itself is the 
 | `loby zip 94107` | Look up city/state for a US ZIP. |
 | `loby geo reverse --lat 37.78 --lng=-122.4` | Reverse-geocode lat/lng. |
 | `loby identity verify --recipient "Larry Lobster" --primary-line "210 King St" --city … --state CA --zip 94107` | Validate identity at an address. |
-| `loby bulk us --addresses @file.json` | Sync bulk US verification (≤100). |
+| `loby bulk us --addresses @file.json` | Verify in batches of up to 20 and return one combined response. |
 | `loby bulk intl --addresses @file.json` | Sync bulk international verification. |
 
 ## Mail creation

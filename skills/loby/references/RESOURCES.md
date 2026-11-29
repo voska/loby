@@ -4,13 +4,13 @@ Quick reference for what each Lob resource is and which `loby` command group man
 
 | Resource | ID prefix | `loby` command | Description |
 | --- | --- | --- | --- |
-| `account` | n/a | `loby account` | Active Lob account profile and balance. |
+| `account` | n/a | `loby account` | Active account's Lob Credits balance. |
 | `address` | `adr_` | `loby addresses` | Saved recipient address. |
 | `bank_account` | `bank_` | `loby bank-accounts` | Bank routing/account used by checks. |
 | `billing_group` | `bg_` | `loby billing-groups` | Tag for grouping invoices. |
 | `booklet` | `bkl_` | `loby booklets` | Multi-page booklet artwork. |
 | `buckslip` | `bck_` | `loby buckslips` | 8.75×3.75 promotional insert. |
-| `bulk_us_verification` | n/a | `loby bulk us` | Sync verify ≤100 US addresses. |
+| `bulk_us_verification` | n/a | `loby bulk us` | Verify US addresses in batches of up to 20. |
 | `bulk_intl_verification` | n/a | `loby bulk intl` | Sync verify ≤100 intl addresses. |
 | `campaign` | `cmp_` | `loby campaigns` | Direct-mail campaign. |
 | `card` | `card_` | `loby cards` | Card stock asset. |

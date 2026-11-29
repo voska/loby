@@ -12,7 +12,7 @@ type Root struct {
 	ExitCodes  ExitCodesCmd  `cmd:"" help:"Print the canonical exit-code table." aliases:"exitcodes,exit"`
 	Completion CompletionCmd `cmd:"" help:"Generate shell completion (bash, zsh, fish, powershell)."`
 	Auth       AuthCmd       `cmd:"" help:"Manage Lob API credentials."`
-	Account    AccountCmd    `cmd:"" help:"Show the active Lob account profile and balance."`
+	Account    AccountCmd    `cmd:"" help:"Show the active account's Lob Credits balance."`
 
 	// Address & verification
 	Addresses AddressesCmd `cmd:"" help:"Manage saved addresses, verify, autocomplete."`

@@ -59,7 +59,7 @@ check "version --json"      ok "$LOBY version --json | jq .version"
 check "schema --json"       ok "$LOBY schema --json | jq '.subcommands | length'"
 check "exit-codes --json"   ok "$LOBY exit-codes --json | jq 'length'"
 check "completion bash"     ok "$LOBY completion bash | head -1"
-check "auth status --json"  ok "$LOBY auth status --json"
+check "auth status --check --json" ok "$LOBY auth status --check --json"
 
 echo
 echo "===== Address & verification ====="

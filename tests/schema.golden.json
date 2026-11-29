@@ -155,7 +155,14 @@
         },
         {
           "name": "status",
-          "help": "Print the active auth profile and key prefix."
+          "help": "Show the active auth profile and optionally verify API access.",
+          "flags": [
+            {
+              "name": "check",
+              "help": "Verify the active key with a single read-only call to Lob.",
+              "type": "bool"
+            }
+          ]
         },
         {
           "name": "list",
@@ -165,7 +172,7 @@
     },
     {
       "name": "account",
-      "help": "Show the active Lob account profile and balance."
+      "help": "Show the active account's Lob Credits balance."
     },
     {
       "name": "addresses",
@@ -602,7 +609,7 @@
       "subcommands": [
         {
           "name": "us",
-          "help": "Bulk US address verifications (synchronous, ≤100 addresses).",
+          "help": "Verify US addresses in batches of up to 20 and combine the results.",
           "flags": [
             {
               "name": "addresses",

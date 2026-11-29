@@ -44,8 +44,13 @@ Verify: `loby version`.
 ```bash
 loby auth login                          # interactive prompt
 loby auth login --key test_…          # one-shot
-loby auth status --json                  # confirm
+loby auth status --check --json          # verify the key against Lob
 ```
+
+Use `loby auth status --check --json` to verify mailing API access. It requests at
+most one address and reports `"verified": true` on success without printing any
+addresses. Without `--check`, `auth status` reports only local configuration.
+`loby account` checks the credits balance and requires access to that endpoint.
 
 Keys live in an encrypted file keyring under `$XDG_CONFIG_HOME/loby/` (default `~/.config/loby/`). The released binaries are CGO-free for portable cross-platform builds, which means we can't link the platform-native keychain APIs — the file backend prompts for an unlock password on first read and write. Set `LOBY_KEYRING_PASSWORD` for headless/CI use. Override the key per-invocation with `--api-key` or `LOB_API_KEY`. Use named profiles for test vs live: `loby auth login --profile prod`.
 
@@ -59,7 +64,7 @@ loby postcards create \
   --front @front.html --back @back.html \
   --size 4x6 --json
 
-# Bulk-verify addresses.
+# Bulk-verify US addresses in batches of up to 20 and get one response.
 loby bulk us --addresses @addresses.json --json
 
 # Manage a campaign.

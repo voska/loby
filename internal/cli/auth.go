@@ -5,12 +5,15 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/http"
+	"net/url"
 	"os"
 	"strings"
 
 	"golang.org/x/term"
 
 	"github.com/voska/loby/internal/auth"
+	"github.com/voska/loby/internal/client"
 	"github.com/voska/loby/internal/errfmt"
 )
 
@@ -18,7 +21,7 @@ import (
 type AuthCmd struct {
 	Login  AuthLoginCmd  `cmd:"" help:"Store a Lob API key in the OS keychain under a profile."`
 	Logout AuthLogoutCmd `cmd:"" help:"Remove a stored API key."`
-	Status AuthStatusCmd `cmd:"" help:"Print the active auth profile and key prefix."`
+	Status AuthStatusCmd `cmd:"" help:"Show the active auth profile and optionally verify API access."`
 	List   AuthListCmd   `cmd:"" help:"List configured profiles."`
 }
 
@@ -81,8 +84,10 @@ func (c *AuthLogoutCmd) Run(g *Globals) error {
 	return nil
 }
 
-// AuthStatusCmd reports the active profile + key prefix without exposing secrets.
-type AuthStatusCmd struct{}
+// AuthStatusCmd reports the active credentials and can check Lob API access.
+type AuthStatusCmd struct {
+	Check bool `help:"Verify the active key with a single read-only call to Lob."`
+}
 
 // Status is the JSON shape of `loby auth status --json`.
 type Status struct {
@@ -91,17 +96,15 @@ type Status struct {
 	Environment string `json:"environment,omitempty"`
 	KeyPrefix   string `json:"key_prefix,omitempty"`
 	Configured  bool   `json:"configured"`
+	Verified    bool   `json:"verified,omitempty"`
 }
 
 // Run inspects the credential precedence chain and reports the result.
 func (c *AuthStatusCmd) Run(g *Globals) error {
-	// auth status is read-only. A keyring that can't open is a config_error,
-	// not "not configured" — surface it so the agent can recover.
-	store, openErr := auth.Open()
-	if openErr != nil {
-		return openErr
+	resolved, err := g.resolveAuth()
+	if err != nil && !errors.Is(err, auth.ErrNotConfigured) {
+		return err
 	}
-	resolved, err := auth.Resolve(g.APIKey, g.Profile, store)
 	s := Status{
 		Profile:    resolved.Profile,
 		Source:     string(resolved.Source),
@@ -111,8 +114,19 @@ func (c *AuthStatusCmd) Run(g *Globals) error {
 		s.KeyPrefix = auth.Prefix(resolved.Key)
 		s.Environment = auth.Environment(resolved.Key)
 	}
-	if err != nil && !errors.Is(err, auth.ErrNotConfigured) {
-		return err
+	if c.Check {
+		if err != nil {
+			return errNoAPIKey
+		}
+		cl := g.lobClient(resolved.Key, client.WithRetry(0, 0))
+		if _, err := cl.Do(g.Context(), &client.Request{
+			Method: http.MethodGet,
+			Path:   "/addresses",
+			Query:  url.Values{"limit": {"1"}},
+		}); err != nil {
+			return err
+		}
+		s.Verified = true
 	}
 	return g.Writer().Render(s)
 }
